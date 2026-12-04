@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mimi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mimi
+  template:
+    metadata:
+      labels:
+        app: mimi
+    spec:
+      containers:
+        - name: mimi
+          image: ghcr.io/week-book/mimi
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 2
+          imagePullPolicy: IfNotPresent
