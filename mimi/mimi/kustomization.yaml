@@ -6,4 +6,4 @@ resources:
   - ingress.yaml
 images:
   - name: ghcr.io/week-book/mimi
-    newTag: latest
+    newTag: sha-241d391242f6b4508ebfff190c3093fa75672de0
