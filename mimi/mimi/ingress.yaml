@@ -1,0 +1,59 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mimi
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    nginx.ingress.kubernetes.io/forwarded-for-header: "CF-Connecting-IP"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mimi.week-book.ru
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mimi
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mimi.week-book.ru
+      secretName: mimi-tls
+
+---
+
+# Бывший meditation-timer: любой URL на meditation.week-book.ru → mimi.week-book.ru/calm.
+# Редирект делает сам ingress-nginx, трафик до пода не доходит; backend нужен только
+# потому что Ingress без него невалиден.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: meditation-redirect
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/permanent-redirect: "https://mimi.week-book.ru/calm"
+    nginx.ingress.kubernetes.io/permanent-redirect-code: "301"
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    nginx.ingress.kubernetes.io/forwarded-for-header: "CF-Connecting-IP"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: meditation.week-book.ru
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mimi
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - meditation.week-book.ru
+      secretName: meditation-redirect-tls
